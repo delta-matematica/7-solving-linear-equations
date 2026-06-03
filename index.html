@@ -1,5 +1,1821 @@
 <!DOCTYPE html>
+<html lang="en"><!DOCTYPE html>
 <html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Script S41 - Solving Linear Equations</title>
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true
+    },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #06182f;
+    color: white;
+  }
+
+  .screen {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: 16 / 9;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(0, 210, 255, 0.18), transparent 28%),
+      radial-gradient(circle at 85% 30%, rgba(255, 204, 77, 0.15), transparent 30%),
+      linear-gradient(135deg, #06182f 0%, #0b2c55 45%, #06182f 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hidden { display: none; }
+
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    opacity: 0.55;
+  }
+
+  .floating-symbol {
+    position: absolute;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    color: rgba(255,255,255,0.12);
+    animation: float 8s ease-in-out infinite;
+    user-select: none;
+  }
+
+  .s1 { top: 12%; left: 8%; font-size: 54px; animation-delay: 0s; }
+  .s2 { top: 20%; right: 12%; font-size: 48px; animation-delay: 1s; }
+  .s3 { bottom: 18%; left: 10%; font-size: 50px; animation-delay: 2s; }
+  .s4 { bottom: 15%; right: 8%; font-size: 56px; animation-delay: 3s; }
+  .s5 { top: 55%; left: 4%; font-size: 42px; animation-delay: 1.5s; }
+  .s6 { top: 58%; right: 5%; font-size: 42px; animation-delay: 2.5s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-18px) rotate(3deg); }
+  }
+
+  .content {
+    position: relative;
+    z-index: 5;
+    width: 90%;
+    max-width: 1400px;
+    text-align: center;
+    transform: translateY(-70px);
+  }
+
+  .lesson-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 34px;
+    border-radius: 999px;
+    margin: 0 auto 22px auto;
+    background: linear-gradient(145deg, #12c6ff, #0474b9);
+    border: 2px solid rgba(255,255,255,0.7);
+    box-shadow: 0 0 25px rgba(0, 210, 255, 0.45), inset 0 0 18px rgba(255,255,255,0.2);
+    font-size: 18px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(46px, 6vw, 86px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: 0 5px 20px rgba(0,0,0,0.45);
+  }
+
+  .highlight { color: #ffd166; }
+
+  .instruction {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.78);
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .topic-card {
+    min-height: 178px;
+    padding: 28px 14px 22px;
+    border-radius: 26px;
+    background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.28);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 16px 35px rgba(0,0,0,0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    transition: 0.25s ease;
+    cursor: pointer;
+  }
+
+  .topic-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    background: rgba(255,255,255,0.18);
+    box-shadow: 0 20px 45px rgba(0,0,0,0.38);
+  }
+
+  .topic-number {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: #ffd166;
+    color: #06203d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 950;
+    font-size: 32px;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+  }
+
+  .topic-title {
+    min-height: 68px;
+    font-size: 23px;
+    font-weight: 850;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .quick-practice-row {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .quick-practice-button {
+    border: 1px solid rgba(255,255,255,0.32);
+    cursor: pointer;
+    padding: 15px 44px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.18);
+    color: #ffd166;
+    font-size: 24px;
+    font-weight: 950;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    backdrop-filter: blur(10px);
+    transition: 0.22s ease;
+  }
+
+  .quick-practice-button:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 209, 102, 0.24);
+    border-color: rgba(255, 209, 102, 0.72);
+  }
+
+  .copyright {
+    position: absolute;
+    bottom: 16px;
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: rgba(255,255,255,0.84);
+    z-index: 30;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+
+  .corner-glow, .top-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(25px);
+  }
+
+  .corner-glow {
+    width: 330px;
+    height: 330px;
+    background: rgba(255, 209, 102, 0.12);
+    bottom: -120px;
+    right: -100px;
+  }
+
+  .top-glow {
+    width: 370px;
+    height: 370px;
+    background: rgba(0, 210, 255, 0.12);
+    top: -140px;
+    left: -100px;
+  }
+
+  .intro-panel {
+    position: relative;
+    z-index: 10;
+    width: min(1180px, 88vw);
+    min-height: 500px;
+    border-radius: 34px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: 0 22px 60px rgba(0,0,0,0.35);
+    backdrop-filter: blur(12px);
+    padding: 60px 70px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topic-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 30px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.95);
+    color: #08213f;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 34px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+
+  .ready-title {
+    font-size: clamp(52px, 6vw, 92px);
+    line-height: 1.08;
+    font-weight: 950;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-shadow: 0 6px 24px rgba(0,0,0,0.45);
+    margin-bottom: 22px;
+  }
+
+  .ready-subtitle {
+    font-size: clamp(22px, 2.3vw, 34px);
+    color: rgba(255,255,255,0.82);
+    font-weight: 500;
+    margin-bottom: 44px;
+  }
+
+  .button-row, .result-buttons {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 15px 34px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 850;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    transition: 0.22s ease;
+  }
+
+  .start-button, .try-button {
+    background: linear-gradient(145deg, #12c6ff, #0474b9);
+    color: white;
+    box-shadow: 0 12px 28px rgba(0, 210, 255, 0.28);
+  }
+
+  .back-button {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+
+  .nav-button:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.08);
+  }
+
+  .math-strip {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 14px;
+    white-space: nowrap;
+  }
+
+  .question-shell {
+    position: relative;
+    z-index: 10;
+    width: min(1440px, 94vw);
+    height: min(690px, 78vh);
+    display: grid;
+    grid-template-rows: 48px 1fr 48px;
+    gap: 10px;
+    transform: translateY(-28px);
+  }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .question-title {
+    font-size: 28px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .small-home-button {
+    border: none;
+    cursor: pointer;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.34);
+    color: white;
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+
+  .question-main {
+    display: grid;
+    grid-template-columns: 1.85fr 0.72fr;
+    gap: 22px;
+    min-height: 0;
+  }
+
+  .question-box {
+    border-radius: 28px;
+    background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.30);
+    backdrop-filter: blur(12px);
+    padding: 24px 60px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .solve-prompt {
+    width: 100%;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #ffd166;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 62px;
+  }
+
+  .question-equation {
+    width: 100%;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .question-equation mjx-container {
+    font-size: 270% !important;
+    line-height: 1.15 !important;
+    margin: 0 auto !important;
+  }
+
+  .question-equation svg { overflow: visible !important; }
+
+  .word-problem-box {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(24px, 2.1vw, 34px);
+    line-height: 1.38;
+    font-weight: 650;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.32);
+  }
+
+  .word-problem-box .math-note {
+    display: block;
+    margin-top: 18px;
+    font-size: 0.82em;
+    font-weight: 500;
+    color: rgba(255,255,255,0.76);
+  }
+
+  .word-problem-box mjx-container {
+    font-size: 105% !important;
+  }
+
+  .word-problem-box mjx-container svg {
+    overflow: visible !important;
+  }
+
+  .choices-panel {
+    border-radius: 28px;
+    background: rgba(3, 24, 50, 0.58);
+    border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.28);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .choices-title {
+    text-align: center;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffd166;
+    margin-bottom: 20px;
+  }
+
+  .choice-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+    justify-items: center;
+  }
+
+  .choice-button {
+    width: 78%;
+    min-height: 48px;
+    border: none;
+    cursor: pointer;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: white;
+    font-size: 22px;
+    font-weight: 850;
+    transition: 0.18s ease;
+  }
+
+  .choice-button mjx-container { font-size: 120% !important; }
+
+  .choice-button:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.22);
+  }
+
+  .choice-button.correct-choice {
+    background: rgba(61, 220, 151, 0.88);
+    color: #052315;
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  .choice-button.wrong-choice {
+    background: rgba(255, 92, 92, 0.85);
+    color: white;
+  }
+
+  .feedback {
+    margin-top: 14px;
+    min-height: 28px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 850;
+  }
+
+  .feedback.correct { color: #65f0b5; }
+  .feedback.wrong { color: #ffb3b3; }
+  .feedback mjx-container { font-size: 115% !important; }
+
+  .question-nav {
+    width: 100%;
+    display: grid;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 20;
+  }
+
+  .q-number {
+    height: 38px;
+    min-width: 0;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.13);
+    color: white;
+    font-weight: 850;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.18s ease;
+  }
+
+  .q-number:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.22);
+  }
+
+  .q-number.active {
+    background: #ffd166;
+    color: #06182f;
+    border-color: rgba(255,255,255,0.8);
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.6);
+  }
+
+  .q-number.done {
+    background: #3ddc97;
+    color: #062014;
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  .q-number.locked {
+    opacity: 0.42;
+    cursor: not-allowed;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .q-number.locked:hover {
+    transform: none;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .result-panel {
+    position: relative;
+    z-index: 10;
+    width: min(980px, 84vw);
+    min-height: 500px;
+    border-radius: 36px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.07));
+    border: 1px solid rgba(255,255,255,0.30);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.20);
+    backdrop-filter: blur(15px);
+    padding: 54px 72px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 26px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.95);
+    color: #08213f;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .result-title {
+    font-family: "Aptos Display", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(42px, 4.6vw, 68px);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #ffffff;
+    margin-bottom: 18px;
+    text-shadow: 0 6px 22px rgba(0,0,0,0.42);
+  }
+
+  .result-score {
+    font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(31px, 3.4vw, 48px);
+    font-weight: 850;
+    color: #ffd166;
+    margin-bottom: 14px;
+  }
+
+  .result-percentage {
+    font-family: "Aptos", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(24px, 2.7vw, 38px);
+    font-weight: 700;
+    color: rgba(255,255,255,0.90);
+    margin-bottom: 20px;
+  }
+
+  .result-note {
+    max-width: 680px;
+    font-size: 19px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.74);
+    margin-bottom: 38px;
+  }
+
+  .quick-shell {
+    position: relative;
+    z-index: 10;
+    width: min(1320px, 92vw);
+    height: min(720px, 84vh);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+    transform: translateY(-18px);
+  }
+
+  .quick-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .quick-title {
+    font-size: 30px;
+    font-weight: 950;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .quick-main {
+    display: grid;
+    grid-template-columns: 0.72fr 1.5fr;
+    gap: 24px;
+    min-height: 0;
+  }
+
+  .quick-answer-panel {
+    border-radius: 28px;
+    background: rgba(3, 24, 50, 0.58);
+    border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.28);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .quick-answer-title {
+    text-align: center;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffd166;
+    margin-bottom: 20px;
+  }
+
+  .quick-question-panel {
+    border-radius: 28px;
+    background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.28);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.30);
+    backdrop-filter: blur(12px);
+    padding: 28px 58px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .quick-prompt {
+    width: 100%;
+    text-align: center;
+    font-size: 25px;
+    font-weight: 900;
+    color: #ffd166;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 52px;
+  }
+
+  .quick-equation {
+    width: 100%;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .quick-equation mjx-container {
+    font-size: 270% !important;
+    line-height: 1.15 !important;
+    margin: 0 auto !important;
+  }
+
+  .quick-equation svg {
+    overflow: visible !important;
+  }
+
+  .quick-type-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .quick-type-button {
+    border: 1px solid rgba(255,255,255,0.34);
+    cursor: pointer;
+    padding: 15px 34px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    transition: 0.22s ease;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+  }
+
+  .quick-type-button:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 209, 102, 0.22);
+    border-color: rgba(255, 209, 102, 0.72);
+  }
+
+  .quick-feedback {
+    margin-top: 16px;
+    min-height: 28px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 850;
+  }
+
+  .quick-feedback.correct { color: #65f0b5; }
+  .quick-feedback.wrong { color: #ffb3b3; }
+
+  .quick-feedback mjx-container {
+    font-size: 115% !important;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div id="homeScreen" class="screen">
+  <div class="grid"></div>
+  <div class="top-glow"></div>
+  <div class="corner-glow"></div>
+  <div class="floating-symbol s1">x + 5 = 12</div>
+  <div class="floating-symbol s2">2x - 3 = 9</div>
+  <div class="floating-symbol s3">x &gt; 4</div>
+  <div class="floating-symbol s4">3x + 1</div>
+  <div class="floating-symbol s5">−7</div>
+  <div class="floating-symbol s6">=</div>
+
+  <div class="content">
+    <div class="lesson-badge">INTERACTIVE LESSON</div>
+    <h1>SOLVING <span class="highlight">LINEAR</span> EQUATIONS</h1>
+    <p class="instruction">Click to choose a topic</p>
+    <div class="topics">
+      <div class="topic-card" onclick="showIntro('one')">
+        <div class="topic-number">1</div>
+        <div class="topic-title">One-Step<br>Equations</div>
+      </div>
+      <div class="topic-card" onclick="showIntro('two')">
+        <div class="topic-number">2</div>
+        <div class="topic-title">Two-Step<br>Equations</div>
+      </div>
+      <div class="topic-card" onclick="showIntro('ineq')">
+        <div class="topic-number">3</div>
+        <div class="topic-title">Inequality</div>
+      </div>
+
+      <div class="topic-card" onclick="showIntro('word')">
+        <div class="topic-number">4</div>
+        <div class="topic-title">Word<br>Problems</div>
+      </div>
+    </div>
+
+    <div class="quick-practice-row">
+      <button class="quick-practice-button" onclick="showQuickPractice()">
+        I WANT TO PRACTICE SOLVING EQUATIONS RIGHT AWAY
+      </button>
+    </div>
+  </div>
+
+  <div class="copyright">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>
+</div>
+
+<div id="introScreen" class="screen hidden">
+  <div class="grid"></div>
+  <div class="top-glow"></div>
+  <div class="corner-glow"></div>
+  <div class="floating-symbol s1">x + 8 = 15</div>
+  <div class="floating-symbol s2">2x − 6 = 18</div>
+  <div class="floating-symbol s3">4x + 3 = 31</div>
+  <div class="floating-symbol s4">7x − 5 = 30</div>
+
+  <div class="intro-panel">
+    <div class="topic-pill" id="introPill">One-Step Equations</div>
+    <div class="ready-title" id="introTitle">Are You Ready<br>to Solve?</div>
+    <div class="ready-subtitle" id="introSubtitle">Let us begin with equations that need only one move.</div>
+    <div class="button-row">
+      <button class="nav-button back-button" onclick="goHome()">Back</button>
+      <button class="nav-button start-button" onclick="startPractice()">Start</button>
+    </div>
+    <div class="math-strip">+  −  ×  ÷  =  x</div>
+  </div>
+
+  <div class="copyright">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>
+</div>
+
+<div id="questionScreen" class="screen hidden">
+  <div class="grid"></div>
+  <div class="top-glow"></div>
+  <div class="corner-glow"></div>
+
+  <div class="question-shell">
+    <div class="question-header">
+      <div class="question-title" id="questionTopicTitle">One-Step Equations</div>
+      <button class="small-home-button" onclick="showIntro(activeTopic)">Back</button>
+    </div>
+
+    <div class="question-main">
+      <div class="question-box">
+        <div class="solve-prompt" id="questionPrompt">Solve for <span id="solveX">x</span></div>
+        <div class="question-equation" id="questionEquation"></div>
+      </div>
+      <div class="choices-panel">
+        <div class="choices-title">Multiple Choices</div>
+        <div class="choice-list" id="choiceList"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+
+    <div class="question-nav" id="questionNav"></div>
+  </div>
+
+  <div class="copyright">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>
+</div>
+
+
+<div id="quickPracticeScreen" class="screen hidden">
+  <div class="grid"></div>
+  <div class="top-glow"></div>
+  <div class="corner-glow"></div>
+
+  <div class="quick-shell">
+    <div class="quick-header">
+      <div class="quick-title">Mixed Equation Practice</div>
+      <button class="small-home-button" onclick="goHome()">Home</button>
+    </div>
+
+    <div class="quick-main">
+      <div class="quick-answer-panel">
+        <div class="quick-answer-title">Answer Choices</div>
+        <div class="choice-list" id="quickChoiceList"></div>
+        <div class="quick-feedback" id="quickFeedback"></div>
+      </div>
+
+      <div class="quick-question-panel">
+        <div class="quick-prompt" id="quickPrompt">Choose a type below to generate a problem.</div>
+        <div class="quick-equation" id="quickEquation"></div>
+      </div>
+    </div>
+
+    <div class="quick-type-row">
+      <button class="quick-type-button" onclick="generateQuickProblem('one')">One-Step Equation</button>
+      <button class="quick-type-button" onclick="generateQuickProblem('two')">Two-Step Equation</button>
+    </div>
+  </div>
+
+  <div class="copyright">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>
+</div>
+
+<div id="resultScreen" class="screen hidden">
+  <div class="grid"></div>
+  <div class="top-glow"></div>
+  <div class="corner-glow"></div>
+
+  <div class="result-panel">
+    <div class="result-kicker">Practice Summary</div>
+    <div class="result-title">Your Results</div>
+    <div class="result-score" id="resultScore">You got 0 out of 30.</div>
+    <div class="result-percentage" id="resultPercentage">Your percentage is 0%.</div>
+    <div class="result-note">Choose Try Again for a new randomized arrangement with the same difficulty level.</div>
+    <div class="result-buttons">
+      <button class="nav-button try-button" onclick="tryAgain()">Try Again?</button>
+      <button class="nav-button back-button" onclick="showIntro(activeTopic)">Back</button>
+    </div>
+  </div>
+
+  <div class="copyright">© 2026 Delta Matemática | Created by Luis Ramos Jr. All Rights Reserved.</div>
+</div>
+
+<script>
+  let activeTopic = "one";
+  let currentQuestionIndex = 0;
+  let currentQuestions = [];
+  let completedQuestions = new Set();
+  let correctCount = 0;
+  let answeredCorrectly = {};
+
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function choose(arr) { return arr[randInt(0, arr.length - 1)]; }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  function frac(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    n /= g; d /= g;
+    if (d === 1) return { key: String(n), tex: String.raw`${n}` };
+    const sign = n < 0 ? "-" : "";
+    return { key: sign + Math.abs(n) + "/" + d, tex: String.raw`${sign}\frac{${Math.abs(n)}}{${d}}` };
+  }
+
+  function decimalKey(n) {
+    let s = (Math.round(n * 100) / 100).toFixed(2);
+    s = s.replace(/\.?0+$/, "");
+    return s.replace(".", ",");
+  }
+
+  function decimalTex(n) { return decimalKey(n).replace(",", "{,}"); }
+
+  function makeQuestion(eq, ansKey, ansTex, wrongs) {
+    let choices = [[ansKey, ansTex]];
+    wrongs.forEach(w => { if (w[0] !== ansKey) choices.push(w); });
+    const seen = new Set();
+    choices = choices.filter(c => {
+      if (seen.has(c[0])) return false;
+      seen.add(c[0]);
+      return true;
+    });
+    let safety = 0;
+    while (choices.length < 4 && safety < 50) {
+      safety++;
+      const k = String(randInt(-20, 50));
+      if (!seen.has(k) && k !== ansKey) {
+        seen.add(k); choices.push([k, k]);
+      }
+    }
+    return { eq, ans: ansKey, ansTex, choices: shuffle(choices.slice(0,4)) };
+  }
+
+  function readyMathJax() {
+    if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) return Promise.resolve();
+    return MathJax.startup.promise;
+  }
+
+  function typesetElements(elements) {
+    return readyMathJax().then(() => {
+      if (window.MathJax && MathJax.typesetPromise) return MathJax.typesetPromise(elements);
+    }).catch(err => console.log("MathJax error:", err.message));
+  }
+
+  function displayMath(tex) { return "\\[" + tex + "\\]"; }
+  function inlineMath(tex) { return "\\(" + tex + "\\)"; }
+
+  /* ONE-STEP GENERATORS */
+  function q1SubInt() {
+    const x = choose([-12,-9,-7,-5,-2,2,4,5,7,9,11,12]);
+    const a = randInt(3,12), b = x - a;
+    return makeQuestion(String.raw`x - ${a} = ${b}`, String(x), String(x), [[String(b),String(b)], [String(x+a),String(x+a)], [String(-x),String(-x)]]);
+  }
+  function q1AddInt() {
+    const x = choose([-17,-13,-9,-4,2,4,8,11,14,17,21]);
+    const a = randInt(3,17), b = x + a;
+    return makeQuestion(String.raw`x + ${a} = ${b}`, String(x), String(x), [[String(b),String(b)], [String(a),String(a)], [String(-x),String(-x)]]);
+  }
+  function q1MultInt() {
+    // Form: cx = d, where c and d are positive integers.
+    const c = randInt(3, 9);
+    const x = randInt(3, 12);
+    const d = c * x;
+
+    return makeQuestion(
+      String.raw`${c}x = ${d}`,
+      String(x),
+      String(x),
+      [[String(c), String(c)], [String(d), String(d)], [String(x + 1), String(x + 1)]]
+    );
+  }
+  function q1DivInt() {
+    // Form: x/e = f, where e and f are positive integers.
+    const e = randInt(3, 9);
+    const f = randInt(4, 12);
+    const xValue = e * f;
+
+    return makeQuestion(
+      String.raw`\frac{x}{${e}} = ${f}`,
+      String(xValue),
+      String(xValue),
+      [[String(f), String(f)], [String(xValue + e), String(xValue + e)], [String(Math.max(1, xValue - e)), String(Math.max(1, xValue - e))]]
+    );
+  }
+  function q1AddDecimal() {
+    const x10 = choose([-75,-35,-15,15,25,45,65,75]), g10 = choose([12,18,24,35,42,63]);
+    const x = x10/10, g = g10/10, h = x+g;
+    return makeQuestion(String.raw`x + ${decimalTex(g)} = ${decimalTex(h)}`, decimalKey(x), decimalTex(x), [[decimalKey(h),decimalTex(h)], [decimalKey(x+1),decimalTex(x+1)], [decimalKey(g),decimalTex(g)]]);
+  }
+  function q1SubDecimal() {
+    const x10 = choose([-35,-22,18,35,45,68,82]), j10 = choose([12,18,24,35,45,57]);
+    const x = x10/10, j = j10/10, k = x-j;
+    return makeQuestion(String.raw`x - ${decimalTex(j)} = ${decimalTex(k)}`, decimalKey(x), decimalTex(x), [[decimalKey(k),decimalTex(k)], [decimalKey(x+1),decimalTex(x+1)], [decimalKey(j),decimalTex(j)]]);
+  }
+  function q1AddFrac() {
+    // Form: x + a = b, where a and b are fractions.
+    // b is always a positive fraction.
+    const d = choose([3,4,5,6,8,10]);
+    const ln = randInt(1, d - 1);          // a is positive
+    const mNum = randInt(1, d + 4);        // b is positive
+    const xn = mNum - ln;                  // x = b - a
+
+    const l = frac(ln, d);
+    const m = frac(mNum, d);
+    const ans = frac(xn, d);
+
+    const wrong1 = frac(xn + 1, d);
+    const wrong2 = frac(xn - 1, d);
+    const wrong3 = frac(mNum + ln, d);
+
+    return makeQuestion(
+      String.raw`x + ${l.tex} = ${m.tex}`,
+      ans.key,
+      ans.tex,
+      [[wrong1.key, wrong1.tex], [wrong2.key, wrong2.tex], [wrong3.key, wrong3.tex]]
+    );
+  }
+  function q1SubFrac() {
+    const d = choose([4,5,6,8,10]), xn = randInt(-3,9), pn = randInt(1,d-1);
+    const p = frac(pn,d), q = frac(xn-pn,d), ans = frac(xn,d);
+    return makeQuestion(String.raw`x - ${p.tex} = ${q.tex}`, ans.key, ans.tex, [[frac(xn+1,d).key, frac(xn+1,d).tex], [frac(xn-1,d).key, frac(xn-1,d).tex], [q.key,q.tex]]);
+  }
+  function q1DivDecimal() {
+    const r = choose([4,5,6,8,10]), s = choose([1.5,2.5,3.5,4.5,5.5,6.5,7.5]), x = r*s;
+    return makeQuestion(String.raw`\frac{x}{${r}} = ${decimalTex(s)}`, decimalKey(x), decimalTex(x), [[decimalKey(s),decimalTex(s)], [decimalKey(x+r),decimalTex(x+r)], [decimalKey(x-r),decimalTex(x-r)]]);
+  }
+  function q1DivFrac() {
+    const t = choose([3,4,5,6,8,9]), d = choose([2,3,4,5,6]), n = randInt(1,d+2);
+    const u = frac(n,d), ans = frac(t*n,d);
+    return makeQuestion(String.raw`\frac{x}{${t}} = ${u.tex}`, ans.key, ans.tex, [[frac(n,d*t).key,frac(n,d*t).tex], [frac(t+n,d).key,frac(t+n,d).tex], [String(t),String(t)]]);
+  }
+  function q1AxFrac() {
+    const a = choose([3,4,5,6,7,8]), d = choose([2,3,4,5,6]), n = randInt(1,d+3);
+    const b = frac(n,d), ans = frac(n,d*a);
+    return makeQuestion(String.raw`${a}x = ${b.tex}`, ans.key, ans.tex, [[frac(n*a,d).key,frac(n*a,d).tex], [frac(n,d+a).key,frac(n,d+a).tex], [b.key,b.tex]]);
+  }
+
+  function buildOneStepQuestions() {
+    // 20 questions total.
+    // One additional x + a = b integer problem was removed.
+    return [
+      q1SubInt(),       // x - a = b, integers
+      q1DivDecimal(),   // x/r = s, decimal
+      q1MultInt(),      // cx = d, integers
+      q1AddFrac(),      // x + l = m, fractions
+      q1SubInt(),       // x - a = b, integers
+
+      q1DivFrac(),      // x/t = u, fraction
+      q1AddDecimal(),   // x + g = h, decimals
+      q1DivInt(),       // x/e = f, integers
+      q1SubFrac(),      // x - p = q, fractions
+      q1AddInt(),       // x + a = b, integers
+
+      q1AxFrac(),       // ax = b, where b is a fraction
+      q1SubDecimal(),   // x - j = k, decimals
+      q1MultInt(),      // cx = d, integers
+      q1DivInt(),       // x/e = f, integers
+      q1SubInt(),       // x - a = b, integers
+
+      q1DivInt(),       // x/e = f, integers
+      q1MultInt(),      // cx = d, integers
+      q1DivDecimal(),   // x/r = s, decimal
+      q1AddInt(),       // x + a = b, integers
+      q1DivFrac()       // x/t = u, fraction
+    ];
+  }
+
+  /* TWO-STEP GENERATORS */
+  function q2AddInt() {
+    const a = randInt(2,9), x = randInt(2,12), b = randInt(2,20), c = a*x + b;
+    return makeQuestion(String.raw`${a}x + ${b} = ${c}`, String(x), String(x), [[String(c),String(c)], [String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))]]);
+  }
+  function q2SubInt() {
+    const a = randInt(2,9), x = randInt(3,12), b = randInt(2, Math.max(3, a*x-1)), c = a*x - b;
+    return makeQuestion(String.raw`${a}x - ${b} = ${c}`, String(x), String(x), [[String(c),String(c)], [String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))]]);
+  }
+  function q2AddIntSwapped() {
+    const a = randInt(2,9), x = randInt(2,12), b = randInt(2,20), c = a*x + b;
+    return makeQuestion(String.raw`${c} = ${a}x + ${b}`, String(x), String(x), [[String(c),String(c)], [String(x+1),String(x+1)], [String(a),String(a)]]);
+  }
+  function q2SubIntSwapped() {
+    const a = randInt(2,9), x = randInt(3,12), b = randInt(2, Math.max(3, a*x-1)), c = a*x - b;
+    return makeQuestion(String.raw`${c} = ${a}x - ${b}`, String(x), String(x), [[String(c),String(c)], [String(x+1),String(x+1)], [String(a),String(a)]]);
+  }
+  function q2AddFrac() {
+    const a = randInt(2,8), x = randInt(2,10), d = choose([3,4,5,6,8,10]), bn = randInt(1,d-1);
+    const b = frac(bn,d), c = frac(a*x*d + bn, d);
+    return makeQuestion(String.raw`${a}x + ${b.tex} = ${c.tex}`, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]]);
+  }
+  function q2SubFrac() {
+    const a = randInt(2,8), x = randInt(2,10), d = choose([3,4,5,6,8,10]), bn = randInt(1,d-1);
+    const b = frac(bn,d), c = frac(a*x*d - bn, d);
+    return makeQuestion(String.raw`${a}x - ${b.tex} = ${c.tex}`, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]]);
+  }
+  function q2AddDecimal() {
+    const a = randInt(2,5);
+    const x = randInt(2,4);
+    const b = randInt(25, 875) / 100;
+    const c = a * x + b;
+    return makeQuestion(String.raw`${a}x + ${decimalTex(b)} = ${decimalTex(c)}`, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]]);
+  }
+  function q2SubDecimal() {
+    const a = randInt(2,5);
+    const x = randInt(3,5);
+    const maxB = Math.min(975, a * x * 100 - 25);
+    const b = randInt(25, Math.max(25, maxB)) / 100;
+    const c = a * x - b;
+    return makeQuestion(String.raw`${a}x - ${decimalTex(b)} = ${decimalTex(c)}`, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]]);
+  }
+  function q2Mixed() {
+    const a = choose([2,3,4,5]);
+    const x = randInt(2,4);
+    const d = choose([2,4,5,10]);
+    const n = randInt(1,d-1);
+    const b = frac(n,d);
+    const cValue = a*x + n/d;
+    return makeQuestion(String.raw`${a}x + ${b.tex} = ${decimalTex(cValue)}`, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]]);
+  }
+
+  function buildTwoStepQuestions() {
+    // 20 questions total.
+    // Added 1 more ax + b = c positive integer problem.
+    // The question types remain mixed.
+    return [
+      q2AddInt(),          // ax + b = c, integers
+      q2AddDecimal(),      // ax + b = c, decimals
+      q2SubInt(),          // ax - b = c, integers
+      q2AddFrac(),         // ax + b = c, fractions
+      q2AddIntSwapped(),   // c = ax + b
+
+      q2SubDecimal(),      // ax - b = c, decimals
+      q2AddInt(),          // ax + b = c, integers
+      q2SubFrac(),         // ax - b = c, fractions
+      q2SubIntSwapped(),   // c = ax - b
+      q2SubInt(),          // ax - b = c, integers
+
+      q2AddDecimal(),      // ax + b = c, decimals
+      q2AddInt(),          // ax + b = c, integers
+      q2SubInt(),          // ax - b = c, integers
+      q2SubDecimal(),      // ax - b = c, decimals
+      q2AddInt(),          // ax + b = c, integers
+
+      q2SubInt(),          // ax - b = c, integers
+      q2AddDecimal(),      // ax + b = c, decimals
+      q2SubDecimal(),      // ax - b = c, decimals
+      q2AddInt(),          // ax + b = c, integers
+      q2SubInt()           // ax - b = c, integers
+    ];
+  }
+
+
+  /* INEQUALITY GENERATORS */
+  function signTex(symbol) {
+    if (symbol === ">=") return String.raw`\ge`;
+    if (symbol === "<=") return String.raw`\le`;
+    return symbol;
+  }
+
+  function signKey(symbol) {
+    if (symbol === ">=") return ">=";
+    if (symbol === "<=") return "<=";
+    return symbol;
+  }
+
+  function inequalityChoiceKey(symbol, value) {
+    return "x" + signKey(symbol) + value;
+  }
+
+  function inequalityChoiceTex(symbol, value) {
+    return String.raw`x ${signTex(symbol)} ${value}`;
+  }
+
+  function makeInequalityQuestion(eq, symbol, answerValue, wrongValues) {
+    const answerKey = inequalityChoiceKey(symbol, answerValue);
+    const answerTex = inequalityChoiceTex(symbol, answerValue);
+
+    const wrongSymbols = [symbol, symbol === ">" ? "<" : symbol === "<" ? ">" : symbol === ">=" ? "<=" : ">="];
+    const wrongs = [];
+
+    wrongValues.forEach(function(v, i) {
+      const s = i === 2 ? wrongSymbols[1] : wrongSymbols[0];
+      wrongs.push([inequalityChoiceKey(s, v), inequalityChoiceTex(s, v)]);
+    });
+
+    return makeQuestion(eq, answerKey, answerTex, wrongs);
+  }
+
+  function qIneqAddLess() {
+    const a = randInt(2, 12);
+    const ans = randInt(-6, 10);
+    const b = ans + a;
+    const eq = String.raw`x + ${a} < ${b}`;
+    return makeInequalityQuestion(eq, "<", ans, [ans + 1, ans - 1, ans]);
+  }
+
+  function qIneqAddGreater() {
+    const a = randInt(2, 12);
+    const ans = randInt(-6, 10);
+    const b = ans + a;
+    const eq = String.raw`x + ${a} > ${b}`;
+    return makeInequalityQuestion(eq, ">", ans, [ans + 1, ans - 1, ans]);
+  }
+
+  function qIneqSubGreaterEqual() {
+    const a = randInt(2, 12);
+    const ans = randInt(-5, 12);
+    const b = ans - a;
+    const eq = String.raw`x - ${a} \ge ${b}`;
+    return makeInequalityQuestion(eq, ">=", ans, [ans + 1, ans - 1, ans]);
+  }
+
+  function qIneqSubLessEqual() {
+    const a = randInt(2, 12);
+    const ans = randInt(-5, 12);
+    const b = ans - a;
+    const eq = String.raw`x - ${a} \le ${b}`;
+    return makeInequalityQuestion(eq, "<=", ans, [ans + 1, ans - 1, ans]);
+  }
+
+  function qIneqAxAddGreater() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, 15);
+    const c = a * x + b;
+    const eq = String.raw`${a}x + ${b} > ${c}`;
+    return makeInequalityQuestion(eq, ">", x, [x + 1, x - 1, x]);
+  }
+
+  function qIneqAxAddGreaterEqual() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, 15);
+    const c = a * x + b;
+    const eq = String.raw`${a}x + ${b} \ge ${c}`;
+    return makeInequalityQuestion(eq, ">=", x, [x + 1, x - 1, x]);
+  }
+
+  function qIneqAxAddLess() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, 15);
+    const c = a * x + b;
+    const eq = String.raw`${a}x + ${b} < ${c}`;
+    return makeInequalityQuestion(eq, "<", x, [x + 1, x - 1, x]);
+  }
+
+  function qIneqAxAddLessEqual() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, 15);
+    const c = a * x + b;
+    const eq = String.raw`${a}x + ${b} \le ${c}`;
+    return makeInequalityQuestion(eq, "<=", x, [x + 1, x - 1, x]);
+  }
+
+  function qIneqAxSubGreater() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, Math.max(3, a * x - 1));
+    const c = a * x - b;
+    const eq = String.raw`${a}x - ${b} > ${c}`;
+    return makeInequalityQuestion(eq, ">", x, [x + 1, x - 1, x]);
+  }
+
+  function qIneqAxSubLess() {
+    const a = randInt(2, 8);
+    const x = randInt(2, 12);
+    const b = randInt(2, Math.max(3, a * x - 1));
+    const c = a * x - b;
+    const eq = String.raw`${a}x - ${b} < ${c}`;
+    return makeInequalityQuestion(eq, "<", x, [x + 1, x - 1, x]);
+  }
+
+  function buildInequalityQuestions() {
+    return [
+      qIneqAddLess(),          // x + a < b
+      qIneqAxAddGreater(),     // ax + b > c
+      qIneqSubGreaterEqual(),  // x - a >= b
+      qIneqAxAddLess(),        // ax + b < c
+      qIneqAddGreater(),       // x + a > b
+
+      qIneqAxSubGreater(),     // ax - b > c
+      qIneqSubLessEqual(),     // x - a <= b
+      qIneqAxAddGreaterEqual(),// ax + b >= c
+      qIneqAddLess(),          // x + a < b
+      qIneqAxAddLessEqual(),   // ax + b <= c
+
+      qIneqAxSubLess(),        // ax - b < c
+      qIneqAddGreater(),       // x + a > b
+      qIneqAxAddGreater(),     // ax + b > c
+      qIneqSubGreaterEqual(),  // x - a >= b
+      qIneqAxAddLess(),        // ax + b < c
+
+      qIneqAxAddGreaterEqual(),// ax + b >= c
+      qIneqSubLessEqual(),     // x - a <= b
+      qIneqAxAddLessEqual(),   // ax + b <= c
+      qIneqAxSubGreater(),     // ax - b > c
+      qIneqAxSubLess()         // ax - b < c
+    ];
+  }
+
+
+  /* WORD PROBLEM GENERATORS */
+  function pesos(n) {
+    return "$" + n.toLocaleString("es-CL");
+  }
+
+  function makeWordProblem(stem, ansKey, ansTex, wrongs, mode) {
+    return {
+      stem: stem,
+      ans: ansKey,
+      ansTex: ansTex,
+      mode: mode || "value",
+      choices: shuffle([[ansKey, ansTex]].concat(wrongs)).slice(0, 4)
+    };
+  }
+
+  function qWordChooseEquation1() {
+    const x = randInt(4, 10);
+    const a = randInt(3, 7);
+    const b = randInt(5, 20);
+    const c = a * x + b;
+    const stem = "A taxi charges a fixed fee of " + pesos(b * 100) + " plus " + pesos(a * 100) + " per kilometer. The total cost was " + pesos(c * 100) + ". Which equation can be used to find the number of kilometers, \\(x\\)?";
+    const ans = String.raw`${a}x + ${b} = ${c}`;
+    return makeWordProblem(stem, ans, ans, [
+      [String.raw`${a}x - ${b} = ${c}`, String.raw`${a}x - ${b} = ${c}`],
+      [String.raw`${a} + ${b}x = ${c}`, String.raw`${a} + ${b}x = ${c}`],
+      [String.raw`${b}x + ${a} = ${c}`, String.raw`${b}x + ${a} = ${c}`]
+    ], "equation");
+  }
+
+  function qWordChooseEquation2() {
+    const x = randInt(5, 12);
+    const a = randInt(2, 6);
+    const b = randInt(3, 10);
+    const c = a * x - b;
+    const stem = "A printing shop charges " + a + " pesos per page and gives a discount of " + b + " pesos. The final cost was " + c + " pesos. Which equation represents this situation if \\(x\\) is the number of pages?";
+    const ans = String.raw`${a}x - ${b} = ${c}`;
+    return makeWordProblem(stem, ans, ans, [
+      [String.raw`${a}x + ${b} = ${c}`, String.raw`${a}x + ${b} = ${c}`],
+      [String.raw`${b}x - ${a} = ${c}`, String.raw`${b}x - ${a} = ${c}`],
+      [String.raw`${a} - ${b}x = ${c}`, String.raw`${a} - ${b}x = ${c}`]
+    ], "equation");
+  }
+
+  function qWordChooseEquation3() {
+    const x = randInt(4, 9);
+    const a = randInt(3, 8);
+    const b = randInt(4, 15);
+    const c = a * x + b;
+    const stem = "A school club collected " + b + " tickets at the start and then sold " + a + " tickets per student. In total, they had " + c + " tickets. Which equation can be used to find the number of students, \\(x\\)?";
+    const ans = String.raw`${a}x + ${b} = ${c}`;
+    return makeWordProblem(stem, ans, ans, [
+      [String.raw`${a}x - ${b} = ${c}`, String.raw`${a}x - ${b} = ${c}`],
+      [String.raw`${b}x + ${a} = ${c}`, String.raw`${b}x + ${a} = ${c}`],
+      [String.raw`${x}x + ${b} = ${c}`, String.raw`${x}x + ${b} = ${c}`]
+    ], "equation");
+  }
+
+  function qWordOneStepAdd() {
+    const x = randInt(8, 25);
+    const a = randInt(4, 15);
+    const c = x + a;
+    const stem = "Sofía had some stickers. Her friend gave her " + a + " more stickers. Now she has " + c + " stickers. How many stickers did Sofía have at first?";
+    return makeWordProblem(stem, String(x), String(x), [[String(x+a),String(x+a)], [String(a),String(a)], [String(Math.max(1,x-2)),String(Math.max(1,x-2))]], "value");
+  }
+
+  function qWordOneStepSub() {
+    const x = randInt(15, 35);
+    const a = randInt(4, 12);
+    const c = x - a;
+    const stem = "Mateo had some marbles. He gave away " + a + " marbles and had " + c + " left. How many marbles did he have at first?";
+    return makeWordProblem(stem, String(x), String(x), [[String(c),String(c)], [String(a),String(a)], [String(x+a),String(x+a)]], "value");
+  }
+
+  function qWordOneStepMultiply() {
+    const x = randInt(4, 12);
+    const a = randInt(3, 8);
+    const c = a * x;
+    const stem = "Each box contains " + a + " pencils. There are " + c + " pencils in all. How many boxes are there?";
+    return makeWordProblem(stem, String(x), String(x), [[String(a),String(a)], [String(c),String(c)], [String(x+1),String(x+1)]], "value");
+  }
+
+  function qWordAxAdd(context) {
+    const x = randInt(3, 12);
+    const a = randInt(2, 8);
+    const b = randInt(3, 20);
+    const c = a * x + b;
+    const contexts = [
+      "A phone company charges a fixed activation fee of " + pesos(b * 100) + " and " + pesos(a * 100) + " per day. The total cost was " + pesos(c * 100) + ". How many days was the phone used?",
+      "A delivery service charges " + b + " pesos as a base fee and " + a + " pesos per kilometer. The total was " + c + " pesos. How many kilometers was the delivery?",
+      "A notebook already has " + b + " pages filled. Luis writes " + a + " pages each day. After several days, he has filled " + c + " pages. How many days did he write?",
+      "A savings account starts with " + b + " coins. A student adds " + a + " coins each week. The account now has " + c + " coins. How many weeks passed?",
+      "A family pays a fixed service fee of " + b + " pesos and " + a + " pesos for each kilogram of laundry. The total cost is " + c + " pesos. How many kilograms of laundry were washed?"
+    ];
+    const stem = contexts[context % contexts.length];
+    return makeWordProblem(stem, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]], "value");
+  }
+
+  function qWordAxSub(context) {
+    const x = randInt(4, 12);
+    const a = randInt(3, 9);
+    const b = randInt(2, Math.max(3, a*x - 1));
+    const c = a * x - b;
+    const contexts = [
+      "A printing shop charges " + a + " pesos per page and gives a discount of " + b + " pesos. The final cost is " + c + " pesos. How many pages were printed?",
+      "A worker packs " + a + " boxes per hour, but " + b + " boxes are removed because they are damaged. There are " + c + " boxes ready. How many hours did the worker pack boxes?",
+      "A water tank is filled with " + a + " liters per minute, but " + b + " liters are used before measuring. There are " + c + " liters left. How many minutes was the tank filled?"
+    ];
+    const stem = contexts[context % contexts.length];
+    return makeWordProblem(stem, String(x), String(x), [[String(x+1),String(x+1)], [String(Math.max(1,x-1)),String(Math.max(1,x-1))], [String(a),String(a)]], "value");
+  }
+
+  function qWordPerimeterRectangle() {
+    const width = randInt(3, 9);
+    const length = randInt(width + 2, width + 9);
+    const p = 2 * (length + width);
+    const stem = "A rectangle has width " + width + " cm and perimeter " + p + " cm. What is the length of the rectangle?";
+    return makeWordProblem(stem, String(length), String(length), [[String(width),String(width)], [String(length+2),String(length+2)], [String(Math.max(1,length-2)),String(Math.max(1,length-2))]], "value");
+  }
+
+  function qWordPerimeterSquare() {
+    const side = randInt(4, 15);
+    const p = 4 * side;
+    const stem = "A square has perimeter " + p + " cm. What is the side length of the square?";
+    return makeWordProblem(stem, String(side), String(side), [[String(side+1),String(side+1)], [String(Math.max(1,side-1)),String(Math.max(1,side-1))], [String(p),String(p)]], "value");
+  }
+
+  function buildWordProblemQuestions() {
+    return shuffle([
+      qWordChooseEquation1(),
+      qWordChooseEquation2(),
+      qWordChooseEquation3(),
+      qWordOneStepAdd(),
+      qWordOneStepSub(),
+      qWordOneStepMultiply(),
+      qWordAxAdd(0),
+      qWordAxAdd(1),
+      qWordAxAdd(2),
+      qWordAxAdd(3),
+      qWordAxSub(0),
+      qWordAxSub(1),
+      qWordPerimeterRectangle(),
+      qWordPerimeterSquare(),
+      qWordAxAdd(4)
+    ]);
+  }
+
+  function hideAllScreens() {
+    ["homeScreen", "introScreen", "questionScreen", "quickPracticeScreen", "resultScreen"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  function goHome() {
+    hideAllScreens();
+    document.getElementById("homeScreen").classList.remove("hidden");
+  }
+
+  function showIntro(topic) {
+    activeTopic = topic;
+    hideAllScreens();
+
+    if (topic === "one") {
+      document.getElementById("introPill").textContent = "One-Step Equations";
+      document.getElementById("introTitle").innerHTML = "Are You Ready<br>to Solve?";
+      document.getElementById("introSubtitle").textContent = "Let us begin with equations that need only one move.";
+    } else if (topic === "two") {
+      document.getElementById("introPill").textContent = "Two-Step Equations";
+      document.getElementById("introTitle").innerHTML = "Ready for<br>Two Moves?";
+      document.getElementById("introSubtitle").textContent = "Use inverse operations carefully to solve each equation.";
+    } else if (topic === "ineq") {
+      document.getElementById("introPill").textContent = "Inequality";
+      document.getElementById("introTitle").innerHTML = "Ready to<br>Compare?";
+      document.getElementById("introSubtitle").textContent = "Find the solution set for each inequality.";
+    } else if (topic === "word") {
+      document.getElementById("introPill").textContent = "Word Problems";
+      document.getElementById("introTitle").innerHTML = "Ready to<br>Translate?";
+      document.getElementById("introSubtitle").textContent = "Read each situation carefully and connect it to an equation.";
+    }
+
+    document.getElementById("introScreen").classList.remove("hidden");
+  }
+
+  function buildQuestionsForActiveTopic() {
+    if (activeTopic === "two") return buildTwoStepQuestions();
+    if (activeTopic === "ineq") return buildInequalityQuestions();
+    if (activeTopic === "word") return buildWordProblemQuestions();
+    return buildOneStepQuestions();
+  }
+
+  function startPractice() {
+    currentQuestions = buildQuestionsForActiveTopic();
+    currentQuestionIndex = 0;
+    completedQuestions = new Set();
+    correctCount = 0;
+    answeredCorrectly = {};
+    showQuestionScreen();
+    renderQuestion();
+  }
+
+  function showQuestionScreen() {
+    hideAllScreens();
+    document.getElementById("questionTopicTitle").textContent =
+      activeTopic === "two" ? "Two-Step Equations" :
+      activeTopic === "ineq" ? "Inequality" :
+      activeTopic === "word" ? "Word Problems" : "One-Step Equations";
+    document.getElementById("questionScreen").classList.remove("hidden");
+  }
+
+  function tryAgain() {
+    currentQuestions = shuffle(buildQuestionsForActiveTopic());
+    currentQuestionIndex = 0;
+    completedQuestions = new Set();
+    correctCount = 0;
+    answeredCorrectly = {};
+    showQuestionScreen();
+    renderQuestion();
+  }
+
+
+  let quickCurrentQuestion = null;
+
+  function showQuickPractice() {
+    hideAllScreens();
+    document.getElementById("quickPrompt").textContent = "Choose a type below to generate a problem.";
+    document.getElementById("quickEquation").innerHTML = "";
+    document.getElementById("quickChoiceList").innerHTML = "";
+    document.getElementById("quickFeedback").textContent = "";
+    document.getElementById("quickFeedback").className = "quick-feedback";
+    document.getElementById("quickPracticeScreen").classList.remove("hidden");
+  }
+
+  function generateQuickProblem(type) {
+    if (type === "one") {
+      quickCurrentQuestion = choose(buildOneStepQuestions());
+      document.getElementById("quickPrompt").innerHTML = "Solve the one-step equation.";
+    } else {
+      quickCurrentQuestion = choose(buildTwoStepQuestions());
+      document.getElementById("quickPrompt").innerHTML = "Solve the two-step equation.";
+    }
+
+    const equationBox = document.getElementById("quickEquation");
+    const choiceList = document.getElementById("quickChoiceList");
+    const feedback = document.getElementById("quickFeedback");
+
+    equationBox.innerHTML = displayMath(quickCurrentQuestion.eq);
+    choiceList.innerHTML = "";
+    feedback.textContent = "";
+    feedback.className = "quick-feedback";
+
+    quickCurrentQuestion.choices.forEach(function(choice) {
+      const button = document.createElement("button");
+      button.className = "choice-button";
+      button.setAttribute("data-answer", choice[0]);
+      button.innerHTML = inlineMath("x = " + choice[1]);
+
+      button.onclick = function() {
+        checkQuickAnswer(button, choice[0]);
+      };
+
+      choiceList.appendChild(button);
+    });
+
+    typesetElements([equationBox, choiceList]);
+  }
+
+  function checkQuickAnswer(button, selectedAnswer) {
+    const feedback = document.getElementById("quickFeedback");
+    const allButtons = document.querySelectorAll("#quickChoiceList .choice-button");
+
+    allButtons.forEach(function(btn) {
+      btn.disabled = true;
+      if (String(btn.getAttribute("data-answer")) === String(quickCurrentQuestion.ans)) {
+        btn.classList.add("correct-choice");
+      }
+    });
+
+    if (String(selectedAnswer) === String(quickCurrentQuestion.ans)) {
+      button.classList.add("correct-choice");
+      feedback.innerHTML = "Correct!";
+      feedback.className = "quick-feedback correct";
+    } else {
+      button.classList.add("wrong-choice");
+      feedback.innerHTML = "Wrong. Correct answer: " + inlineMath("x = " + quickCurrentQuestion.ansTex);
+      feedback.className = "quick-feedback wrong";
+      typesetElements([feedback]);
+    }
+  }
+
+  function comingSoon(topic) { alert(topic + " will be added next."); }
+
+  function isQuestionUnlocked(index) {
+    if (index === 0) return true;
+    return completedQuestions.has(index - 1);
+  }
+
+  function renderQuestionNav() {
+    const nav = document.getElementById("questionNav");
+    nav.innerHTML = "";
+    nav.style.gridTemplateColumns = "repeat(" + currentQuestions.length + ", 1fr)";
+
+    for (let i = 0; i < currentQuestions.length; i++) {
+      const button = document.createElement("button");
+      button.className = "q-number";
+      button.textContent = i + 1;
+
+      if (i === currentQuestionIndex) button.classList.add("active");
+      if (completedQuestions.has(i)) button.classList.add("done");
+
+      if (!isQuestionUnlocked(i)) {
+        button.classList.add("locked");
+        button.disabled = true;
+        button.title = "Complete the previous question first.";
+      } else {
+        button.onclick = function() {
+          currentQuestionIndex = i;
+          renderQuestion();
+        };
+      }
+
+      nav.appendChild(button);
+    }
+  }
+
+  function renderQuestion() {
+    const q = currentQuestions[currentQuestionIndex];
+    const equationBox = document.getElementById("questionEquation");
+    const choiceList = document.getElementById("choiceList");
+    const feedback = document.getElementById("feedback");
+
+    equationBox.innerHTML = "";
+    choiceList.innerHTML = "";
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    document.getElementById("questionPrompt").innerHTML =
+      activeTopic === "ineq" ? "Find the solution to this inequality." :
+      activeTopic === "word" ? "Solve the word problem." :
+      "Solve for <span id=\"solveX\">x</span>";
+
+    if (activeTopic === "word") {
+      equationBox.innerHTML = "<div class=\"word-problem-box\">" + q.stem + "</div>";
+    } else {
+      equationBox.innerHTML = displayMath(q.eq);
+    }
+
+    q.choices.forEach(function(choice) {
+      const button = document.createElement("button");
+      button.className = "choice-button";
+      button.setAttribute("data-answer", choice[0]);
+
+      if (activeTopic === "word" && q.mode === "equation") {
+        button.innerHTML = inlineMath(choice[1]);
+      } else if (activeTopic === "word") {
+        button.innerHTML = inlineMath("x = " + choice[1]);
+      } else if (activeTopic === "ineq") {
+        button.innerHTML = inlineMath(choice[1]);
+      } else {
+        button.innerHTML = inlineMath("x = " + choice[1]);
+      }
+
+      button.onclick = function() { checkAnswer(button, choice[0]); };
+      choiceList.appendChild(button);
+    });
+
+    renderQuestionNav();
+    typesetElements([equationBox, choiceList]);
+  }
+
+  function checkAnswer(button, selectedAnswer) {
+    const q = currentQuestions[currentQuestionIndex];
+    const feedback = document.getElementById("feedback");
+    const allButtons = document.querySelectorAll(".choice-button");
+
+    allButtons.forEach(function(btn) {
+      btn.disabled = true;
+      if (String(btn.getAttribute("data-answer")) === String(q.ans)) {
+        btn.classList.add("correct-choice");
+      }
+    });
+
+    if (String(selectedAnswer) === String(q.ans)) {
+      button.classList.add("correct-choice");
+      feedback.innerHTML = "Correct!";
+      feedback.className = "feedback correct";
+
+      if (!answeredCorrectly[currentQuestionIndex]) {
+        correctCount++;
+        answeredCorrectly[currentQuestionIndex] = true;
+      }
+    } else {
+      button.classList.add("wrong-choice");
+      if (activeTopic === "ineq") {
+        feedback.innerHTML = "Wrong. Correct answer: " + inlineMath(q.ansTex);
+      } else {
+        feedback.innerHTML = "Wrong. Correct answer: " + inlineMath("x = " + q.ansTex);
+      }
+      feedback.className = "feedback wrong";
+      typesetElements([feedback]);
+
+      if (answeredCorrectly[currentQuestionIndex] === undefined) {
+        answeredCorrectly[currentQuestionIndex] = false;
+      }
+    }
+
+    completedQuestions.add(currentQuestionIndex);
+    renderQuestionNav();
+
+    setTimeout(function() {
+      if (currentQuestionIndex < currentQuestions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }, 1400);
+  }
+
+  function showResultScreen() {
+    hideAllScreens();
+    const total = currentQuestions.length;
+    const percentage = Math.round((correctCount / total) * 100);
+
+    document.getElementById("resultScore").textContent =
+      "You got " + correctCount + " out of " + total + ".";
+
+    document.getElementById("resultPercentage").textContent =
+      "Your percentage is " + percentage + "%.";
+
+    document.getElementById("resultScreen").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
