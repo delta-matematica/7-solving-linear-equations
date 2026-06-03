@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Script S39 - Solving Linear Equations</title>
+<title>Script S40 - Solving Linear Equations</title>
 
 <script>
   window.MathJax = {
@@ -1056,9 +1056,27 @@
     return makeQuestion(String.raw`x - ${decimalTex(j)} = ${decimalTex(k)}`, decimalKey(x), decimalTex(x), [[decimalKey(k),decimalTex(k)], [decimalKey(x+1),decimalTex(x+1)], [decimalKey(j),decimalTex(j)]]);
   }
   function q1AddFrac() {
-    const d = choose([3,4,5,6,8,10]), xn = randInt(-5,8), ln = randInt(1,d-1);
-    const l = frac(ln,d), m = frac(xn+ln,d), ans = frac(xn,d);
-    return makeQuestion(String.raw`x + ${l.tex} = ${m.tex}`, ans.key, ans.tex, [[frac(xn+1,d).key, frac(xn+1,d).tex], [frac(xn-1,d).key, frac(xn-1,d).tex], [m.key,m.tex]]);
+    // Form: x + a = b, where a and b are fractions.
+    // b is always a positive fraction.
+    const d = choose([3,4,5,6,8,10]);
+    const ln = randInt(1, d - 1);          // a is positive
+    const mNum = randInt(1, d + 4);        // b is positive
+    const xn = mNum - ln;                  // x = b - a
+
+    const l = frac(ln, d);
+    const m = frac(mNum, d);
+    const ans = frac(xn, d);
+
+    const wrong1 = frac(xn + 1, d);
+    const wrong2 = frac(xn - 1, d);
+    const wrong3 = frac(mNum + ln, d);
+
+    return makeQuestion(
+      String.raw`x + ${l.tex} = ${m.tex}`,
+      ans.key,
+      ans.tex,
+      [[wrong1.key, wrong1.tex], [wrong2.key, wrong2.tex], [wrong3.key, wrong3.tex]]
+    );
   }
   function q1SubFrac() {
     const d = choose([4,5,6,8,10]), xn = randInt(-3,9), pn = randInt(1,d-1);
